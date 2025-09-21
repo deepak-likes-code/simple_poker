@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Poker Simulation & Analysis</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="simulation.css">
+</head>
+<body>
+    <div class="container">
+        <nav class="navigation">
+            <a href="index.html" class="nav-link">🎲 Hand Evaluator</a>
+            <a href="simulation.html" class="nav-link active">📊 Simulation</a>
+        </nav>
+
+        <h1>Poker Simulation & Analysis</h1>
+        
+        <div class="simulation-controls">
+            <div class="control-section">
+                <h2>General Simulation</h2>
+                <div class="form-group">
+                    <label for="simPlayers">Number of Players:</label>
+                    <select id="simPlayers">
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6" selected>6</option>
+                        <option value="7">7</option>
+                        <option value="8">8</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="simIterations">Number of Iterations:</label>
+                    <select id="simIterations">
+                        <option value="1000">1,000</option>
+                        <option value="5000">5,000</option>
+                        <option value="10000" selected>10,000</option>
+                        <option value="50000">50,000</option>
+                        <option value="100000">100,000</option>
+                        <option value="500000">500,000</option>
+                        <option value="1000000">1,000,000</option>
+                    </select>
+                </div>
+                
+                <button id="runSimulation" class="sim-btn">Run Simulation</button>
+            </div>
+
+            <div class="control-section">
+                <h2>Starting Hand Analysis</h2>
+                <div class="form-group">
+                    <label for="handPlayers">Number of Opponents:</label>
+                    <select id="handPlayers">
+                        <option value="2">1</option>
+                        <option value="3">2</option>
+                        <option value="4">3</option>
+                        <option value="5" selected>4</option>
+                        <option value="6">5</option>
+                        <option value="7">6</option>
+                        <option value="8">7</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="handIterations">Number of Iterations:</label>
+                    <select id="handIterations">
+                        <option value="1000">1,000</option>
+                        <option value="5000" selected>5,000</option>
+                        <option value="10000">10,000</option>
+                        <option value="25000">25,000</option>
+                        <option value="50000">50,000</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Select Starting Hand:</label>
+                    <div class="card-selector">
+                        <div class="card-input">
+                            <label>Card 1:</label>
+                            <select id="card1Value">
+                                <option value="0">A</option>
+                                <option value="12">K</option>
+                                <option value="11">Q</option>
+                                <option value="10">J</option>
+                                <option value="9">10</option>
+                                <option value="8">9</option>
+                                <option value="7">8</option>
+                                <option value="6">7</option>
+                                <option value="5">6</option>
+                                <option value="4">5</option>
+                                <option value="3">4</option>
+                                <option value="2">3</option>
+                                <option value="1">2</option>
+                            </select>
+                            <select id="card1Suit">
+                                <option value="0">♥</option>
+                                <option value="1">♦</option>
+                                <option value="2">♣</option>
+                                <option value="3">♠</option>
+                            </select>
+                        </div>
+                        <div class="card-input">
+                            <label>Card 2:</label>
+                            <select id="card2Value">
+                                <option value="0">A</option>
+                                <option value="12" selected>K</option>
+                                <option value="11">Q</option>
+                                <option value="10">J</option>
+                                <option value="9">10</option>
+                                <option value="8">9</option>
+                                <option value="7">8</option>
+                                <option value="6">7</option>
+                                <option value="5">6</option>
+                                <option value="4">5</option>
+                                <option value="3">4</option>
+                                <option value="2">3</option>
+                                <option value="1">2</option>
+                            </select>
+                            <select id="card2Suit">
+                                <option value="0">♥</option>
+                                <option value="1">♦</option>
+                                <option value="2">♣</option>
+                                <option value="3">♠</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="preset-hands">
+                        <button class="preset-btn" data-cards='[{"value":0,"suit":0},{"value":0,"suit":3}]'>AA</button>
+                        <button class="preset-btn" data-cards='[{"value":12,"suit":0},{"value":12,"suit":3}]'>KK</button>
+                        <button class="preset-btn" data-cards='[{"value":11,"suit":0},{"value":11,"suit":3}]'>QQ</button>
+                        <button class="preset-btn" data-cards='[{"value":0,"suit":0},{"value":12,"suit":0}]'>AK♥</button>
+                        <button class="preset-btn" data-cards='[{"value":0,"suit":0},{"value":12,"suit":3}]'>AKo</button>
+                        <button class="preset-btn" data-cards='[{"value":1,"suit":0},{"value":1,"suit":3}]'>22</button>
+                    </div>
+                </div>
+                
+                <button id="analyzeHand" class="sim-btn">Analyze Hand</button>
+            </div>
+        </div>
+
+        <div class="progress-section" id="progressSection" style="display: none;">
+            <h3>Simulation Progress</h3>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text">
+                <span id="progressPercent">0%</span>
+                <span id="progressDetails">Starting simulation...</span>
+            </div>
+        </div>
+
+        <div class="results-section">
+            <div id="simulationResults" class="results-container">
+                <div class="welcome-message">
+                    <h3>Welcome to Poker Simulation!</h3>
+                    <p>Use the controls above to run simulations and analyze poker probabilities.</p>
+                    <ul>
+                        <li><strong>General Simulation:</strong> Analyze hand frequencies and win rates across multiple players</li>
+                        <li><strong>Starting Hand Analysis:</strong> Test specific hole cards against opponents</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="simulation.js"></script>
+</body>
+</html>
