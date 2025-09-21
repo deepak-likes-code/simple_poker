@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Poker Hand Evaluator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Poker Hand Evaluator</h1>
+        
+        <div class="controls">
+            <button id="dealButton" class="deal-btn">Deal New Hand</button>
+            <label for="playerCount">Players:</label>
+            <select id="playerCount">
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+                <option value="7">7</option>
+                <option value="8" selected>8</option>
+            </select>
+        </div>
+
+        <div class="community-section">
+            <h2>Community Cards</h2>
+            <div id="communityCards" class="card-container">
+                <!-- Community cards will be displayed here -->
+            </div>
+        </div>
+
+        <div class="players-section">
+            <h2>Players</h2>
+            <div id="playersContainer">
+                <!-- Player hands will be displayed here -->
+            </div>
+        </div>
+
+        <div class="results-section">
+            <h2>Results</h2>
+            <div id="results">
+                <!-- Hand rankings and winners will be displayed here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
