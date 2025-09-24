@@ -3,8 +3,11 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
+    "build": "npx tsc",
     "dev": "nodemon src/index.ts",
-    "web": "nodemon src/server.ts",
+    "demo": "npx ts-node src/demo.ts",
+    "interactive": "npx ts-node src/interactive-test.ts",
+    "web": "nodemon --exec ts-node src/webServer.ts",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage"
@@ -14,7 +17,8 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
-    "express": "^4.21.2"
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
   },
   "devDependencies": {
     "@types/express": "^4.17.23",
