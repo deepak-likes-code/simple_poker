@@ -19,19 +19,25 @@
     "web": "nodemon --exec ts-node src/webServer.ts",
     "test": "jest",
     "test:watch": "jest --watch",
-    "test:coverage": "jest --coverage"
+    "test:coverage": "jest --coverage",
+    "circuits:compile": "cd circuits && circom cardCommit.circom --r1cs --wasm --sym && circom cardReveal.circom --r1cs --wasm --sym && circom shuffleVerify.circom --r1cs --wasm --sym && circom handEval.circom --r1cs --wasm --sym",
+    "circuits:setup": "cd circuits && node ../scripts/setupCircuits.js",
+    "circuits:build": "npm run circuits:compile && npm run circuits:setup",
+    "zk:demo": "npx ts-node zkDemo.ts"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "description": "",
   "dependencies": {
+    "circomlib": "^2.0.5",
     "clsx": "^2.1.1",
     "express": "^4.21.2",
     "framer-motion": "^12.23.21",
     "next": "^15.5.4",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
+    "snarkjs": "^0.7.5",
     "socket.io": "^4.8.1",
     "socket.io-client": "^4.8.1"
   },

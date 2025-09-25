@@ -5,6 +5,7 @@ import { PotManager } from "../betting/PotManager";
 import { shuffle, createDeck } from "../shuffle";
 import { findWinner } from "../winner";
 import { Card } from "../card";
+import { ZKManager } from "../zk";
 import {
   GamePhase,
   PlayerAction,
@@ -19,6 +20,7 @@ export class GameManager {
   private roundManager: RoundManager;
   private potManager: PotManager;
   private config: IGameConfig;
+  private zkManager: ZKManager;
 
   constructor(config: IGameConfig) {
     this.config = config;
@@ -31,6 +33,7 @@ export class GameManager {
     );
     this.roundManager = new RoundManager(this.gameState);
     this.potManager = new PotManager(this.gameState.players);
+    this.zkManager = new ZKManager();
   }
 
   private generateGameId(): string {
@@ -57,7 +60,7 @@ export class GameManager {
     return this.gameState.removePlayer(playerId);
   }
 
-  public startNewHand(): boolean {
+  public async startNewHand(): Promise<boolean> {
     if (!this.gameState.canStartHand()) {
       return false;
     }
@@ -76,7 +79,7 @@ export class GameManager {
       this.gameState.updatePositions();
     }
 
-    this.dealCards();
+    await this.dealCards();
     this.roundManager = new RoundManager(this.gameState);
     this.potManager = new PotManager(this.gameState.players);
     this.roundManager.startPreFlop();
@@ -84,23 +87,52 @@ export class GameManager {
     return true;
   }
 
-  private dealCards(): void {
+  private async dealCards(): Promise<void> {
     const deck = createDeck();
     const shuffledDeck = shuffle(deck);
     this.gameState.deck = shuffledDeck;
 
+    // Generate ZK shuffle proof
+    const shuffledDeckNumbers = shuffledDeck.map(card => card.suit * 13 + card.value);
+    try {
+      await this.zkManager.generateShuffleProof(
+        this.gameState.gameId,
+        shuffledDeckNumbers
+      );
+    } catch (error) {
+      console.error("Failed to generate shuffle proof:", error);
+    }
+
     const activePlayers = this.gameState.getActivePlayers();
     
+    // Deal hole cards and generate commitments
     for (let i = 0; i < 2; i++) {
-      activePlayers.forEach(player => {
+      for (const player of activePlayers) {
         const card = shuffledDeck.pop();
         if (card) {
           player.cards.push(card);
         }
-      });
+      }
     }
 
-    shuffledDeck.pop();
+    // Generate ZK commitments for each player's hole cards
+    for (const player of activePlayers) {
+      if (player.cards.length === 2) {
+        try {
+          const commitment = await this.zkManager.generatePlayerCardCommitment(
+            player.id,
+            player.cards[0],
+            player.cards[1]
+          );
+          player.setZkCommitment(commitment);
+        } catch (error) {
+          console.error(`Failed to generate commitment for player ${player.id}:`, error);
+        }
+      }
+    }
+
+    // Deal community cards (flop, turn, river with burn cards)
+    shuffledDeck.pop(); // burn card
     for (let i = 0; i < 3; i++) {
       const card = shuffledDeck.pop();
       if (card) {
@@ -108,24 +140,24 @@ export class GameManager {
       }
     }
 
-    shuffledDeck.pop();
+    shuffledDeck.pop(); // burn card
     const turnCard = shuffledDeck.pop();
     if (turnCard) {
       this.gameState.communityCards.push(turnCard);
     }
 
-    shuffledDeck.pop();
+    shuffledDeck.pop(); // burn card
     const riverCard = shuffledDeck.pop();
     if (riverCard) {
       this.gameState.communityCards.push(riverCard);
     }
   }
 
-  public processPlayerAction(
+  public async processPlayerAction(
     playerId: string,
     action: PlayerAction,
     amount?: number
-  ): IActionResult {
+  ): Promise<IActionResult> {
     if (this.gameState.currentPhase === GamePhase.Waiting ||
         this.gameState.currentPhase === GamePhase.HandComplete ||
         this.gameState.currentPhase === GamePhase.Showdown) {
@@ -138,13 +170,13 @@ export class GameManager {
     const result = this.roundManager.processPlayerAction(playerId, action, amount);
     
     if (result.success) {
-      this.checkForHandCompletion();
+      await this.checkForHandCompletion();
     }
     
     return result;
   }
 
-  private checkForHandCompletion(): void {
+  private async checkForHandCompletion(): Promise<void> {
     const activePlayers = this.gameState.players.filter(
       p => p.status === PlayerStatus.Active || p.status === PlayerStatus.AllIn
     );
@@ -155,7 +187,7 @@ export class GameManager {
     }
 
     if (this.gameState.currentPhase === GamePhase.Showdown) {
-      this.handleShowdown();
+      await this.handleShowdown();
     }
   }
 
@@ -179,14 +211,42 @@ export class GameManager {
     this.gameState.setPhase(GamePhase.HandComplete);
   }
 
-  private handleShowdown(): void {
+  private async handleShowdown(): Promise<void> {
     const activePlayers = this.gameState.players.filter(
       p => p.status === PlayerStatus.Active || p.status === PlayerStatus.AllIn
     );
 
-    const playerCards = activePlayers.map(p => p.cards);
+    // Generate ZK hand evaluation proofs for all active players
     const communityCards = this.getCommunityCardsForPhase();
-    
+    const zkHandResults: Map<string, number> = new Map();
+
+    for (const player of activePlayers) {
+      try {
+        // Reveal player cards using ZK proof
+        const revealProof = await this.zkManager.revealPlayerCards(player.id);
+        if (revealProof) {
+          console.log(`Player ${player.id} revealed cards via ZK proof`);
+        }
+
+        // Generate hand evaluation proof
+        const handProof = await this.zkManager.generateHandEvaluationProof(
+          player.id,
+          player.cards,
+          communityCards
+        );
+        
+        if (handProof) {
+          zkHandResults.set(player.id, handProof.handStrength);
+          console.log(`Player ${player.id} hand strength: ${handProof.handStrength}`);
+        }
+      } catch (error) {
+        console.error(`ZK proof generation failed for player ${player.id}:`, error);
+        // Fall back to traditional evaluation if ZK fails
+      }
+    }
+
+    // Use traditional winner finding for now (ZK hand evaluation is simplified)
+    const playerCards = activePlayers.map(p => p.cards);
     const { winners } = findWinner(playerCards, communityCards);
     
     this.potManager = new PotManager(this.gameState.players);
@@ -267,7 +327,7 @@ export class GameManager {
     };
   }
 
-  public forceEndHand(): void {
+  public async forceEndHand(): Promise<void> {
     const activePlayers = this.gameState.players.filter(
       p => p.status === PlayerStatus.Active || p.status === PlayerStatus.AllIn
     );
@@ -276,7 +336,7 @@ export class GameManager {
       this.handleSinglePlayerWin(activePlayers[0]);
     } else if (this.gameState.currentPhase !== GamePhase.HandComplete) {
       this.gameState.setPhase(GamePhase.Showdown);
-      this.handleShowdown();
+      await this.handleShowdown();
     }
     // If phase is already HandComplete, showdown has already been handled
   }

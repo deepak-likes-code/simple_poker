@@ -210,7 +210,7 @@ nextApp.prepare().then(() => {
             handlePlayerDisconnect(socket.id);
         });
 
-        socket.on('playerAction', (data) => {
+        socket.on('playerAction', async (data) => {
             try {
                 const { playerId, action, amount } = data;
                 const playerData = connectedPlayers.get(playerId);
@@ -250,7 +250,7 @@ nextApp.prepare().then(() => {
                 }
 
                 // Process the action
-                const result = room.gameManager.processPlayerAction(playerId, playerAction, amount);
+                const result = await room.gameManager.processPlayerAction(playerId, playerAction, amount);
                 
                 // Update room activity
                 gameRoomManager.updateRoomActivity(playerData.roomId);
@@ -282,7 +282,7 @@ nextApp.prepare().then(() => {
             }
         });
 
-        socket.on('startHand', () => {
+        socket.on('startHand', async () => {
             try {
                 const playerId = socketToPlayer.get(socket.id);
                 if (!playerId) return;
@@ -293,7 +293,7 @@ nextApp.prepare().then(() => {
                 const room = gameRoomManager.getRoomById(playerData.roomId);
                 if (!room) return;
 
-                const success = room.gameManager.startNewHand();
+                const success = await room.gameManager.startNewHand();
                 if (success) {
                     gameRoomManager.updateRoomActivity(playerData.roomId);
                     io.to(playerData.roomId).emit('handStarted');

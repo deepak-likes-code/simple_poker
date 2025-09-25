@@ -2,6 +2,7 @@ import { GameManager } from "./core/GameManager";
 import { PlayerAction, GamePhase } from "./types/game.types";
 import { GameHelpers } from "./utils/gameHelpers";
 
+async function runInteractiveTest() {
 // Create a game
 const game = new GameManager({
   smallBlind: 5,
@@ -21,7 +22,7 @@ game.addPlayer("Charlie", 1200, 3);
 
 // Start a hand
 console.log("Starting new hand...");
-game.startNewHand();
+await game.startNewHand();
 
 // Get game state
 let gameInfo = game.getGameInfo();
@@ -54,7 +55,7 @@ if (currentPlayer) {
 // Example actions - UTG calls
 if (currentPlayer) {
   console.log(`\n${currentPlayer.name} calls...`);
-  const result = game.processPlayerAction(currentPlayer.id, PlayerAction.Call);
+  const result = await game.processPlayerAction(currentPlayer.id, PlayerAction.Call);
   console.log(`Action result: ${result.success ? "Success" : result.error}`);
 }
 
@@ -68,4 +69,9 @@ console.log("\n🎯 Try modifying this file to test different scenarios!");
 console.log("- Change betting amounts");
 console.log("- Test all-in situations"); 
 console.log("- Try different player counts");
+}
+
+if (require.main === module) {
+  runInteractiveTest().catch(console.error);
+}
 console.log("- Test fold scenarios");

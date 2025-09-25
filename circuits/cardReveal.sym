@@ -1,0 +1,15 @@
+1,1,0,main.revealedCard1Rank
+2,2,0,main.revealedCard1Suit
+3,3,0,main.revealedCard2Rank
+4,4,0,main.revealedCard2Suit
+5,5,0,main.commitment
+6,-1,0,main.card1Rank
+7,-1,0,main.card1Suit
+8,-1,0,main.card2Rank
+9,-1,0,main.card2Suit
+10,6,0,main.nonce
+11,7,0,main.temp1
+12,8,0,main.temp2
+13,9,0,main.temp3
+14,10,0,main.temp4
+15,-1,0,main.computedCommitment

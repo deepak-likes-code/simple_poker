@@ -120,7 +120,7 @@ io.on('connection', (socket) => {
         handlePlayerDisconnect(socket.id);
     });
 
-    socket.on('playerAction', (data) => {
+    socket.on('playerAction', async (data) => {
         try {
             const { playerId, action, amount } = data;
             const playerData = connectedPlayers.get(playerId);
@@ -154,7 +154,7 @@ io.on('connection', (socket) => {
             }
 
             // Process the action
-            const result = pokerGame.processPlayerAction(playerId, playerAction, amount);
+            const result = await pokerGame.processPlayerAction(playerId, playerAction, amount);
             
             // Send result back to player
             socket.emit('actionResult', result);
@@ -183,12 +183,12 @@ io.on('connection', (socket) => {
         }
     });
 
-    socket.on('startHand', () => {
+    socket.on('startHand', async () => {
         try {
             const playerId = socketToPlayer.get(socket.id);
             if (!playerId) return;
 
-            const success = pokerGame.startNewHand();
+            const success = await pokerGame.startNewHand();
             if (success) {
                 io.emit('handStarted');
                 broadcastGameState();

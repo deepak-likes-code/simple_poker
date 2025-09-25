@@ -17,12 +17,12 @@ class PokerGameDemo {
     });
   }
 
-  public runDemo(): void {
+  public async runDemo(): Promise<void> {
     console.log("🃏 TEXAS HOLD'EM POKER GAME DEMO");
     console.log("================================");
     
     this.setupPlayers();
-    this.playDemoHand();
+    await this.playDemoHand();
   }
 
   private setupPlayers(): void {
@@ -42,18 +42,18 @@ class PokerGameDemo {
     });
   }
 
-  private playDemoHand(): void {
+  private async playDemoHand(): Promise<void> {
     console.log("\n🎲 Starting New Hand:");
     console.log("--------------------");
     
-    const success = this.game.startNewHand();
+    const success = await this.game.startNewHand();
     if (!success) {
       console.log("❌ Cannot start hand - not enough players");
       return;
     }
 
     this.displayGameState();
-    this.simulateBetting();
+    await this.simulateBetting();
   }
 
   private displayGameState(): void {
@@ -84,11 +84,11 @@ class PokerGameDemo {
       });
   }
 
-  private simulateBetting(): void {
+  private async simulateBetting(): Promise<void> {
     console.log("\n🎯 Pre-Flop Betting:");
     console.log("--------------------");
-    this.simulateBettingRound(GamePhase.PreFlop);
-    this.continueToNextPhase();
+    await this.simulateBettingRound(GamePhase.PreFlop);
+    await this.continueToNextPhase();
   }
 
   private getRandomAction(player: any, currentBet: number): { action: PlayerAction; amount?: number } {
@@ -127,7 +127,7 @@ class PokerGameDemo {
     return { action: PlayerAction.Check };
   }
 
-  private simulateBettingRound(phase: GamePhase): void {
+  private async simulateBettingRound(phase: GamePhase): Promise<void> {
     const gameState = this.game.getGameState();
     
     let roundCount = 0;
@@ -147,7 +147,7 @@ class PokerGameDemo {
       }
 
       const action = this.getRandomAction(player, gameInfo.currentBettingRound.currentBet);
-      const result = this.game.processPlayerAction(player.id, action.action, action.amount);
+      const result = await this.game.processPlayerAction(player.id, action.action, action.amount);
       
       if (result.success) {
         console.log(`${player.name}: ${GameHelpers.formatAction(action.action, action.amount)}`);
@@ -163,7 +163,7 @@ class PokerGameDemo {
     }
   }
 
-  private continueToNextPhase(): void {
+  private async continueToNextPhase(): Promise<void> {
     const gameState = this.game.getGameState();
     
     switch (gameState.currentPhase) {
@@ -173,8 +173,8 @@ class PokerGameDemo {
         this.displayGameState();
         console.log("\n🎯 Flop Betting:");
         console.log("----------------");
-        this.simulateBettingRound(GamePhase.Flop);
-        this.continueToNextPhase();
+        await this.simulateBettingRound(GamePhase.Flop);
+        await this.continueToNextPhase();
         break;
         
       case GamePhase.Turn:
@@ -183,8 +183,8 @@ class PokerGameDemo {
         this.displayGameState();
         console.log("\n🎯 Turn Betting:");
         console.log("----------------");
-        this.simulateBettingRound(GamePhase.Turn);
-        this.continueToNextPhase();
+        await this.simulateBettingRound(GamePhase.Turn);
+        await this.continueToNextPhase();
         break;
         
       case GamePhase.River:
@@ -193,8 +193,8 @@ class PokerGameDemo {
         this.displayGameState();
         console.log("\n🎯 River Betting:");
         console.log("-----------------");
-        this.simulateBettingRound(GamePhase.River);
-        this.continueToNextPhase();
+        await this.simulateBettingRound(GamePhase.River);
+        await this.continueToNextPhase();
         break;
         
       case GamePhase.Showdown:
@@ -242,7 +242,7 @@ class PokerGameDemo {
 
 if (require.main === module) {
   const demo = new PokerGameDemo();
-  demo.runDemo();
+  demo.runDemo().catch(console.error);
 }
 
 export { PokerGameDemo };

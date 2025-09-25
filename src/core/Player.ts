@@ -18,6 +18,9 @@ export class Player implements IPlayer {
   public lastAction?: PlayerAction;
   public winnings: number;
   private startingChips: number;
+  
+  public zkCommitment?: string;
+  public zkCommitmentGenerated: boolean;
 
   constructor(
     id: string,
@@ -39,6 +42,7 @@ export class Player implements IPlayer {
     this.isSmallBlind = false;
     this.isBigBlind = false;
     this.winnings = 0;
+    this.zkCommitmentGenerated = false;
   }
 
   public placeBet(amount: number): boolean {
@@ -123,6 +127,8 @@ export class Player implements IPlayer {
     this.hasActed = false;
     this.lastAction = undefined;
     this.winnings = 0;
+    this.zkCommitment = undefined;
+    this.zkCommitmentGenerated = false;
     
     if (this.status !== PlayerStatus.Eliminated && this.status !== PlayerStatus.SittingOut) {
       this.status = PlayerStatus.Active;
@@ -170,6 +176,19 @@ export class Player implements IPlayer {
 
   public setPosition(position: Position): void {
     this.position = position;
+  }
+
+  public setZkCommitment(commitment: string): void {
+    this.zkCommitment = commitment;
+    this.zkCommitmentGenerated = true;
+  }
+
+  public getZkCommitment(): string | undefined {
+    return this.zkCommitment;
+  }
+
+  public hasZkCommitment(): boolean {
+    return this.zkCommitmentGenerated && !!this.zkCommitment;
   }
 
   public toJSON(): IPlayer {

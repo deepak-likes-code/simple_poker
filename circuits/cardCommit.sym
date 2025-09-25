@@ -1,0 +1,14 @@
+1,1,0,main.commitment
+2,2,0,main.card1Rank
+3,3,0,main.card1Suit
+4,4,0,main.card2Rank
+5,5,0,main.card2Suit
+6,6,0,main.nonce
+7,7,0,main.temp1
+8,8,0,main.temp2
+9,9,0,main.temp3
+10,10,0,main.temp4
+11,11,0,main.rankCheck1
+12,12,0,main.rankCheck2
+13,13,0,main.suitCheck1
+14,14,0,main.suitCheck2
