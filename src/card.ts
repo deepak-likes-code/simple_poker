@@ -26,4 +26,5 @@ enum Value {
   King,
 }
 
-export { Suit, Value, Card };
+export { Suit, Value };
+export type { Card };

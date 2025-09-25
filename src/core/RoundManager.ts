@@ -64,6 +64,8 @@ export class RoundManager {
     this.gameState.setPhase(GamePhase.Flop);
     this.resetPlayersForNewRound();
     this.initializeBettingRound();
+    
+    // In both heads-up and multi-player, small blind acts first post-flop.
     this.gameState.currentPlayerIndex = this.gameState.smallBlindPosition;
   }
 
@@ -71,6 +73,8 @@ export class RoundManager {
     this.gameState.setPhase(GamePhase.Turn);
     this.resetPlayersForNewRound();
     this.initializeBettingRound();
+    
+    // In both heads-up and multi-player, small blind acts first post-flop.
     this.gameState.currentPlayerIndex = this.gameState.smallBlindPosition;
   }
 
@@ -78,6 +82,8 @@ export class RoundManager {
     this.gameState.setPhase(GamePhase.River);
     this.resetPlayersForNewRound();
     this.initializeBettingRound();
+    
+    // In both heads-up and multi-player, small blind acts first post-flop.
     this.gameState.currentPlayerIndex = this.gameState.smallBlindPosition;
   }
 

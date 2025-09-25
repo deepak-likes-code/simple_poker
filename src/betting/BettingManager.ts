@@ -57,28 +57,36 @@ export class BettingManager {
       }
     });
     
-    // In pre-flop, start with players after the big blind (UTG)
-    // Small blind and big blind will be added back later if needed
     this.playersToAct = [];
     
-    // Find the UTG position (first player after big blind)
-    let currentIndex = (bigBlindPosition + 1) % this.players.length;
-    let attempts = 0;
-    
-    while (attempts < this.players.length) {
-      const player = this.players[currentIndex];
-      if (player && player.isActive() && player.status !== PlayerStatus.AllIn) {
-        // Skip small blind and big blind initially - they've already acted by posting blinds
-        if (currentIndex !== smallBlindPosition && currentIndex !== bigBlindPosition) {
-          this.playersToAct.push(player.id);
-        }
+    // Handle 2-player game (heads-up) specially
+    if (activePlayers.length === 2) {
+      // In heads-up, small blind acts first pre-flop
+      const smallBlindPlayer = this.players[smallBlindPosition];
+      if (smallBlindPlayer && smallBlindPlayer.isActive() && smallBlindPlayer.status !== PlayerStatus.AllIn) {
+        this.playersToAct.push(smallBlindPlayer.id);
       }
-      currentIndex = (currentIndex + 1) % this.players.length;
-      attempts++;
+    } else {
+      // Multi-player game: start with players after the big blind (UTG)
+      // Small blind and big blind will be added back later if needed
+      let currentIndex = (bigBlindPosition + 1) % this.players.length;
+      let attempts = 0;
       
-      // Stop when we've gone full circle back to small blind
-      if (currentIndex === smallBlindPosition) {
-        break;
+      while (attempts < this.players.length) {
+        const player = this.players[currentIndex];
+        if (player && player.isActive() && player.status !== PlayerStatus.AllIn) {
+          // Skip small blind and big blind initially - they've already acted by posting blinds
+          if (currentIndex !== smallBlindPosition && currentIndex !== bigBlindPosition) {
+            this.playersToAct.push(player.id);
+          }
+        }
+        currentIndex = (currentIndex + 1) % this.players.length;
+        attempts++;
+        
+        // Stop when we've gone full circle back to small blind
+        if (currentIndex === smallBlindPosition) {
+          break;
+        }
       }
     }
 

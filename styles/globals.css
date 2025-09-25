@@ -1,0 +1,56 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+}
+
+@layer components {
+  .poker-table {
+    @apply bg-gradient-to-br from-green-800 to-green-900 rounded-full shadow-2xl;
+  }
+  
+  .playing-card {
+    @apply bg-white rounded-lg shadow-lg border border-gray-200 aspect-[5/7] flex items-center justify-center;
+    @apply transition-all duration-300 hover:scale-105;
+  }
+  
+  .playing-card.flipped {
+    @apply bg-red-800 text-white;
+  }
+  
+  .chip {
+    @apply rounded-full border-4 border-white shadow-lg text-white font-bold text-xs;
+    @apply flex items-center justify-center w-8 h-8;
+  }
+  
+  .chip-red { @apply bg-red-600; }
+  .chip-blue { @apply bg-blue-600; }
+  .chip-green { @apply bg-green-600; }
+  .chip-black { @apply bg-gray-900; }
+  .chip-white { @apply bg-gray-100 text-gray-900 border-gray-400; }
+  
+  .btn-poker {
+    @apply px-4 py-2 rounded-lg font-semibold transition-all duration-200;
+    @apply hover:scale-105 focus:outline-none focus:ring-2 focus:ring-offset-2;
+  }
+  
+  .btn-fold {
+    @apply btn-poker bg-red-600 hover:bg-red-700 text-white focus:ring-red-500;
+  }
+  
+  .btn-call {
+    @apply btn-poker bg-blue-600 hover:bg-blue-700 text-white focus:ring-blue-500;
+  }
+  
+  .btn-raise {
+    @apply btn-poker bg-green-600 hover:bg-green-700 text-white focus:ring-green-500;
+  }
+  
+  .btn-all-in {
+    @apply btn-poker bg-yellow-600 hover:bg-yellow-700 text-white focus:ring-yellow-500;
+  }
+}
