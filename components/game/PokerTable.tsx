@@ -214,31 +214,136 @@ export default function PokerTable({
           </div>
         </div>
 
-        {/* Player Seats - arranged in a circle */}
-        <div className="grid grid-cols-3 gap-4 max-w-4xl mx-auto">
-          {/* Top row */}
-          <div>{renderSeat(1)}</div>
-          <div>{renderSeat(2)}</div>
-          <div>{renderSeat(3)}</div>
+        {/* Player Seats - dynamically arranged based on maxPlayers */}
+        {(() => {
+          const maxPlayers = gameConfig?.maxPlayers || 6
+          const seats = Array.from({ length: maxPlayers }, (_, i) => i + 1)
           
-          {/* Bottom row */}
-          <div>{renderSeat(6)}</div>
-          <div className="flex items-center justify-center">
-            {canStartHand && (
-              <button
-                onClick={onStartHand}
-                className="px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-semibold"
-              >
-                Start Hand
-              </button>
-            )}
-          </div>
-          <div>{renderSeat(4)}</div>
-          
-          {/* Extra seat */}
-          <div></div>
-          <div>{renderSeat(5)}</div>
-          <div></div>
+          // Different layouts based on player count
+          if (maxPlayers === 2) {
+            return (
+              <div className="flex justify-around items-center max-w-2xl mx-auto">
+                <div>{renderSeat(1)}</div>
+                <div className="px-8">
+                  {canStartHand && (
+                    <button
+                      onClick={onStartHand}
+                      className="px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-semibold"
+                    >
+                      Start Hand
+                    </button>
+                  )}
+                </div>
+                <div>{renderSeat(2)}</div>
+              </div>
+            )
+          } else if (maxPlayers === 3) {
+            return (
+              <div className="max-w-3xl mx-auto">
+                <div className="flex justify-center mb-4">
+                  {renderSeat(1)}
+                </div>
+                <div className="flex justify-around items-center">
+                  <div>{renderSeat(3)}</div>
+                  <div className="px-8">
+                    {canStartHand && (
+                      <button
+                        onClick={onStartHand}
+                        className="px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-semibold"
+                      >
+                        Start Hand
+                      </button>
+                    )}
+                  </div>
+                  <div>{renderSeat(2)}</div>
+                </div>
+              </div>
+            )
+          } else if (maxPlayers === 4) {
+            return (
+              <div className="grid grid-cols-3 gap-4 max-w-3xl mx-auto">
+                <div></div>
+                <div>{renderSeat(1)}</div>
+                <div></div>
+                <div>{renderSeat(4)}</div>
+                <div className="flex items-center justify-center">
+                  {canStartHand && (
+                    <button
+                      onClick={onStartHand}
+                      className="px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-semibold"
+                    >
+                      Start Hand
+                    </button>
+                  )}
+                </div>
+                <div>{renderSeat(2)}</div>
+                <div></div>
+                <div>{renderSeat(3)}</div>
+                <div></div>
+              </div>
+            )
+          } else if (maxPlayers === 5) {
+            return (
+              <div className="max-w-4xl mx-auto">
+                <div className="flex justify-center gap-4 mb-4">
+                  <div>{renderSeat(1)}</div>
+                  <div>{renderSeat(2)}</div>
+                </div>
+                <div className="flex justify-around items-center">
+                  <div>{renderSeat(5)}</div>
+                  <div className="px-8">
+                    {canStartHand && (
+                      <button
+                        onClick={onStartHand}
+                        className="px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-semibold"
+                      >
+                        Start Hand
+                      </button>
+                    )}
+                  </div>
+                  <div>{renderSeat(3)}</div>
+                </div>
+                <div className="flex justify-center mt-4">
+                  <div>{renderSeat(4)}</div>
+                </div>
+              </div>
+            )
+          } else {
+            // 6+ players - use grid layout
+            const topRowCount = Math.ceil(maxPlayers / 2)
+            const bottomRowCount = maxPlayers - topRowCount
+            
+            return (
+              <div className="max-w-5xl mx-auto space-y-4">
+                {/* Top row */}
+                <div className="flex justify-center gap-4">
+                  {seats.slice(0, topRowCount).map(seat => (
+                    <div key={seat}>{renderSeat(seat)}</div>
+                  ))}
+                </div>
+                
+                {/* Center with button */}
+                <div className="flex justify-center">
+                  {canStartHand && (
+                    <button
+                      onClick={onStartHand}
+                      className="px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-semibold"
+                    >
+                      Start Hand
+                    </button>
+                  )}
+                </div>
+                
+                {/* Bottom row */}
+                <div className="flex justify-center gap-4">
+                  {seats.slice(topRowCount).map(seat => (
+                    <div key={seat}>{renderSeat(seat)}</div>
+                  ))}
+                </div>
+              </div>
+            )
+          }
+        })()}
         </div>
       </div>
 

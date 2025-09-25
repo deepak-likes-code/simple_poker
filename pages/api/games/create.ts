@@ -9,11 +9,15 @@ export default async function handler(
   }
 
   try {
-    const { smallBlind, bigBlind, minimumBuyIn, maximumBuyIn, maxPlayers } = req.body
+    const { smallBlind, bigBlind, minimumBuyIn, maximumBuyIn, maxPlayers, hostName } = req.body
 
     // Validate required fields
     if (!smallBlind || !bigBlind || !minimumBuyIn || !maximumBuyIn) {
       return res.status(400).json({ error: 'Missing required game configuration' })
+    }
+
+    if (!hostName || !hostName.trim()) {
+      return res.status(400).json({ error: 'Host name is required' })
     }
 
     // Validate ranges
@@ -44,6 +48,7 @@ export default async function handler(
         autoMoveButton: true,
         allowStraddle: false,
       },
+      hostName: hostName.trim(),
       createdAt: new Date(),
       playerCount: 0,
       status: 'waiting'

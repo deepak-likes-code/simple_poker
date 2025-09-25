@@ -8,6 +8,14 @@ export default function Home() {
   const [showCreateModal, setShowCreateModal] = useState(false)
   const [loading, setLoading] = useState(false)
   
+  // Game creation form state
+  const [hostName, setHostName] = useState('')
+  const [minimumBuyIn, setMinimumBuyIn] = useState('500')
+  const [maximumBuyIn, setMaximumBuyIn] = useState('2000')
+  const [maxPlayers, setMaxPlayers] = useState('6')
+  const [smallBlind, setSmallBlind] = useState('5')
+  const [bigBlind, setBigBlind] = useState('10')
+  
   const router = useRouter()
 
   const handleJoinGame = async () => {
@@ -52,6 +60,13 @@ export default function Home() {
   }
 
   const handleCreateGame = async () => {
+    if (!hostName.trim()) {
+      alert('Please enter your name')
+      return
+    }
+
+    setLoading(true)
+
     try {
       const response = await fetch('http://localhost:3001/api/games/create', {
         method: 'POST',
@@ -59,29 +74,33 @@ export default function Home() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          smallBlind: 5,
-          bigBlind: 10,
-          minimumBuyIn: 500,
-          maximumBuyIn: 2000,
-          maxPlayers: 6
+          smallBlind: Number(smallBlind),
+          bigBlind: Number(bigBlind),
+          minimumBuyIn: Number(minimumBuyIn),
+          maximumBuyIn: Number(maximumBuyIn),
+          maxPlayers: Number(maxPlayers),
+          hostName: hostName
         }),
       })
 
       const data = await response.json()
 
       if (data.success) {
-        // Store host as the player name
-        sessionStorage.setItem('playerName', 'Host')
+        // Store host name as the player name
+        sessionStorage.setItem('playerName', hostName)
         
         // Navigate to the game page
         router.push(`/game/${data.room.code}`)
       } else {
-        alert('Failed to create game')
+        alert(data.error || 'Failed to create game')
       }
 
     } catch (error) {
       console.error('Error creating game:', error)
       alert('Failed to create game')
+    } finally {
+      setLoading(false)
+      setShowCreateModal(false)
     }
   }
 
@@ -117,7 +136,7 @@ export default function Home() {
                 Set up a poker table with custom blinds and buy-ins
               </p>
               <button 
-                onClick={handleCreateGame}
+                onClick={() => setShowCreateModal(true)}
                 className="w-full px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-semibold transition-colors"
               >
                 Create Game
@@ -164,6 +183,160 @@ export default function Home() {
             </div>
           </div>
         </div>
+
+        {/* Create Game Modal */}
+        {showCreateModal && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+            <div className="bg-white rounded-2xl shadow-2xl p-6 max-w-md w-full max-h-[90vh] overflow-y-auto">
+              <h2 className="text-2xl font-bold mb-6">Create New Game</h2>
+              
+              <div className="space-y-4">
+                {/* Host Name */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Your Name
+                  </label>
+                  <input
+                    type="text"
+                    value={hostName}
+                    onChange={(e) => setHostName(e.target.value)}
+                    placeholder="Enter your name"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                  />
+                </div>
+
+                {/* Number of Players */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Maximum Players
+                  </label>
+                  <select
+                    value={maxPlayers}
+                    onChange={(e) => setMaxPlayers(e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                  >
+                    {[2, 3, 4, 5, 6, 7, 8, 9, 10].map(num => (
+                      <option key={num} value={num}>{num} players</option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Blinds */}
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Small Blind
+                    </label>
+                    <input
+                      type="number"
+                      value={smallBlind}
+                      onChange={(e) => setSmallBlind(e.target.value)}
+                      min="1"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Big Blind
+                    </label>
+                    <input
+                      type="number"
+                      value={bigBlind}
+                      onChange={(e) => setBigBlind(e.target.value)}
+                      min="2"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                    />
+                  </div>
+                </div>
+
+                {/* Buy-ins */}
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Minimum Buy-in
+                    </label>
+                    <input
+                      type="number"
+                      value={minimumBuyIn}
+                      onChange={(e) => setMinimumBuyIn(e.target.value)}
+                      min="100"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Maximum Buy-in
+                    </label>
+                    <input
+                      type="number"
+                      value={maximumBuyIn}
+                      onChange={(e) => setMaximumBuyIn(e.target.value)}
+                      min="100"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                    />
+                  </div>
+                </div>
+
+                {/* Quick Presets */}
+                <div className="pt-2">
+                  <p className="text-sm text-gray-600 mb-2">Quick presets:</p>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => {
+                        setSmallBlind('5')
+                        setBigBlind('10')
+                        setMinimumBuyIn('500')
+                        setMaximumBuyIn('2000')
+                      }}
+                      className="px-3 py-1 text-sm border border-gray-300 rounded hover:bg-gray-50"
+                    >
+                      Low Stakes
+                    </button>
+                    <button
+                      onClick={() => {
+                        setSmallBlind('25')
+                        setBigBlind('50')
+                        setMinimumBuyIn('2500')
+                        setMaximumBuyIn('10000')
+                      }}
+                      className="px-3 py-1 text-sm border border-gray-300 rounded hover:bg-gray-50"
+                    >
+                      Mid Stakes
+                    </button>
+                    <button
+                      onClick={() => {
+                        setSmallBlind('100')
+                        setBigBlind('200')
+                        setMinimumBuyIn('10000')
+                        setMaximumBuyIn('50000')
+                      }}
+                      className="px-3 py-1 text-sm border border-gray-300 rounded hover:bg-gray-50"
+                    >
+                      High Stakes
+                    </button>
+                  </div>
+                </div>
+
+                {/* Action Buttons */}
+                <div className="flex gap-3 pt-4">
+                  <button
+                    onClick={() => setShowCreateModal(false)}
+                    className="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 font-semibold transition-colors"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={handleCreateGame}
+                    disabled={loading}
+                    className="flex-1 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {loading ? 'Creating...' : 'Create Game'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </>
   )
